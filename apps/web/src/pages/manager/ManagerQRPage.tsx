@@ -20,8 +20,6 @@ interface BranchInfo {
   address_line2: string | null;
 }
 
-const LIFF_ID = import.meta.env.LINE_LOGIN_LIFF_ID as string | undefined;
-
 export function ManagerQRPage({
   endpoint = '/api/v1/branches/me',
   queryKey = 'manager-my-branch',
@@ -79,7 +77,8 @@ export function ManagerQRPage({
 
   const publicPath = `/qr/${branchData.public_qr_token}`;
   const publicJoinUrl = `${window.location.origin}${publicPath}`;
-  const liffUrl = buildLiffEntryUrl(LIFF_ID, `/liff${publicPath}`);
+  const liffUrl = buildLiffEntryUrl(import.meta.env.LINE_LOGIN_LIFF_ID, `/liff${publicPath}`);
+  const customerUrl = liffUrl ?? publicJoinUrl;
   const branchAddress = formatAddress(
     {
       postalCode: branchData.postal_code,
@@ -102,7 +101,7 @@ export function ManagerQRPage({
         <div className="flex gap-2">
           <button
             type="button"
-            onClick={() => void navigator.clipboard.writeText(publicJoinUrl)}
+            onClick={() => void navigator.clipboard.writeText(customerUrl)}
             className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-bold text-gray-700 shadow-sm hover:bg-gray-50"
           >
             {t('qr.copyPrimaryLink')}
@@ -126,8 +125,10 @@ export function ManagerQRPage({
                 <p className="mt-2 text-sm leading-6 text-gray-300">{branchAddress}</p>
               )}
               <div className="mt-6 rounded-xl border border-white/10 bg-white/5 p-4">
-                <p className="text-xs text-gray-400">{t('qr.publicUrl')}</p>
-                <p className="mt-2 break-all text-sm font-semibold text-white">{publicJoinUrl}</p>
+                <p className="text-xs text-gray-400">
+                  {t(liffUrl ? 'qr.liffUrl' : 'qr.publicUrl')}
+                </p>
+                <p className="mt-2 break-all text-sm font-semibold text-white">{customerUrl}</p>
               </div>
             </div>
 
@@ -144,10 +145,12 @@ export function ManagerQRPage({
                 )}
                 <div className="qr-frame mt-5 w-full max-w-[254px] rounded-2xl border border-gray-100 bg-white p-4">
                   <QRCodeSVG
-                    value={publicJoinUrl}
+                    value={customerUrl}
                     size={220}
                     level="M"
                     marginSize={4}
+                    fgColor="#000000"
+                    bgColor="#FFFFFF"
                     className="h-auto w-full"
                   />
                 </div>
@@ -161,17 +164,17 @@ export function ManagerQRPage({
 
         <aside className="space-y-4">
           {liffUrl ? (
-            <div className="rounded-2xl border border-[#06C755]/20 bg-white p-5 shadow-[var(--shadow-soft)]">
-              <h2 className="font-bold text-gray-950">{t('qr.liffUrl')}</h2>
+            <div className="rounded-2xl border border-white/80 bg-white p-5 shadow-[var(--shadow-soft)]">
+              <h2 className="font-bold text-gray-950">{t('qr.publicUrl')}</h2>
               <p className="mt-3 break-all rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-500">
-                {liffUrl}
+                {publicJoinUrl}
               </p>
               <button
                 type="button"
-                onClick={() => void navigator.clipboard.writeText(liffUrl)}
+                onClick={() => void navigator.clipboard.writeText(publicJoinUrl)}
                 className="mt-3 w-full rounded-xl border border-gray-200 bg-white py-2.5 text-sm font-bold text-gray-700 hover:bg-gray-50"
               >
-                {t('qr.copyLiffLink')}
+                {t('qr.copyPublicLink')}
               </button>
             </div>
           ) : (

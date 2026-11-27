@@ -534,7 +534,7 @@ customer contact or credentials as test fixtures.
    prompt appears, complete its Add/Unblock action, and verify it disappears after the friendship
    state is synchronized.
 6. With the LINE Console endpoint set to `https://<web-origin>/liff`, scan the manager's printed QR
-   with both a phone's camera and LINE. Confirm the same `https://<web-origin>/qr/{publicQrToken}`
+   with both a phone's camera and LINE. Confirm the direct `https://liff.line.me/{LIFF_ID}/qr/{publicQrToken}`
    opens the branch's `/liff/qr/{publicQrToken}` and that `/api/v1/auth/line` links a real
    `line_user_id`. On LIFF Home, verify both Book now and Scan QR open the camera and accept the
    same code.

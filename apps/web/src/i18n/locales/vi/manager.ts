@@ -164,7 +164,7 @@ export const manager = {
     copyPrimaryLink: 'Sao chép liên kết cho khách',
     publicUrl: 'Liên kết đặt chỗ công khai',
     liffUrl: 'Liên kết đặt chỗ trực tiếp qua LINE',
-    copyLiffLink: 'Sao chép liên kết LINE',
+    copyPublicLink: 'Sao chép liên kết web',
     receptionQr: 'Mã QR tiếp nhận',
     liffMissing:
       'Cần cấu hình LINE_LOGIN_LIFF_ID trong môi trường production để khách đăng nhập và đặt chỗ qua LINE.',

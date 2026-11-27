@@ -54,6 +54,8 @@ export default defineConfig({
       env: {
         ...process.env,
         VITE_API_URL: 'http://127.0.0.1:4100',
+        LINE_LOGIN_LIFF_ID: '1234567890-E2ELiff',
+        VITE_LIFF_ENDPOINT_PATH: '/liff',
         VITE_LIFF_MOCK: 'true',
         VITE_LIFF_MOCK_LOGGED_IN: 'true',
         VITE_LIFF_MOCK_USER_ID: e2eLineUserId,

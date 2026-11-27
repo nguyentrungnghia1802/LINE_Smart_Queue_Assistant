@@ -174,7 +174,11 @@ through guarded reservation transitions.
 
 ## 3. Customer entry and identity flow
 
-1. Manager and staff print a branch QR and copy its public HTTPS URL, `https://<web-origin>/qr/:token`. A phone camera, QR reader, or LINE can read the same code. Opening the URL takes customers to the permanent LIFF link `https://liff.line.me/{LIFF_ID}/qr/:token` for the default `/liff` endpoint. When the customer is signed out, LIFF uses the current same-origin LIFF URL as the LINE Login redirect URI so the scanned `/liff/qr/:token` route survives authentication.
+1. Manager and staff print a black-and-white branch QR and copy its direct HTTPS LIFF URL,
+   `https://liff.line.me/{LIFF_ID}/qr/:token` for the default `/liff` endpoint. The public web URL,
+   `https://<web-origin>/qr/:token`, can also be shared and redirects to the same branch in LIFF.
+   When the customer is signed out, LIFF uses the current same-origin LIFF URL as the LINE Login
+   redirect URI so the scanned `/liff/qr/:token` route survives authentication.
 2. LIFF initializes, explicitly starts LINE Login in real mode when needed, obtains an ID token, calls `/auth/line`, and stores the system JWT. If the LINE channel has the optional `email` scope and the customer consents, the backend stores the server-verified email without overwriting or duplicating an existing platform email.
    If an expired system session sends the customer through the shared login page, the client carries
    only the original internal `/liff/...` route as `returnTo`; the LINE entry link restores that

@@ -163,7 +163,7 @@ export const manager = {
     copyPrimaryLink: 'Copy customer link',
     publicUrl: 'Public booking URL',
     liffUrl: 'Direct LINE booking URL',
-    copyLiffLink: 'Copy LINE link',
+    copyPublicLink: 'Copy web link',
     receptionQr: 'Reception QR code',
     liffMissing:
       'Configure LINE_LOGIN_LIFF_ID in production so customers can sign in and book through LINE.',

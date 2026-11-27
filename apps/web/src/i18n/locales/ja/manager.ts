@@ -162,7 +162,7 @@ export const manager = {
     copyPrimaryLink: 'お客様用リンクをコピー',
     publicUrl: '公開受付URL',
     liffUrl: 'LINE受付の直接リンク',
-    copyLiffLink: 'LINEリンクをコピー',
+    copyPublicLink: '公開リンクをコピー',
     receptionQr: '受付QRコード',
     liffMissing:
       'お客様がLINEでログインして予約できるように、本番環境でLINE_LOGIN_LIFF_IDを設定してください。',
