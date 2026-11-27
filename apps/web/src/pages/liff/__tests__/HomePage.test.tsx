@@ -84,10 +84,12 @@ function renderHome({
   authStatus = 'authenticated',
   initialEntry = '/liff/home',
   tickets = [],
+  scanQrCode = vi.fn().mockResolvedValue(null),
 }: {
   authStatus?: LiffAuthStatus;
   initialEntry?: string;
   tickets?: TicketPositionResult[];
+  scanQrCode?: LiffContext['scanQrCode'];
 } = {}) {
   vi.mocked(get).mockImplementation((url: string) => {
     if (url === '/api/v1/queue/me') return Promise.resolve(tickets);
@@ -97,7 +99,7 @@ function renderHome({
   render(
     <QueryClientProvider client={makeQueryClient()}>
       <MemoryRouter initialEntries={[initialEntry]}>
-        <LiffRuntimeProvider value={makeLiffContext(authStatus)}>
+        <LiffRuntimeProvider value={{ ...makeLiffContext(authStatus), scanQrCode }}>
           <Routes>
             <Route path="/liff/home" element={<HomePage />} />
             <Route path="/liff/tickets" element={<LocationProbe />} />
@@ -155,24 +157,22 @@ describe('HomePage', () => {
     expect(screen.getByText('予約する場合は「予約する」から店舗の受付ページへ進んでください。'));
   });
 
-  it('starts booking from the configured LIFF booking path', async () => {
+  it('uses the configured LIFF booking path for the Rich Menu booking entry', async () => {
     vi.stubEnv('VITE_LIFF_DEFAULT_BOOKING_PATH', '/liff/qr/demo-queue-lab-2026');
-    renderHome();
+    renderHome({ initialEntry: '/liff/home?mode=booking' });
 
-    await userEvent.click(screen.getByRole('button', { name: /予約する/ }));
-
-    expect(screen.getByTestId('location')).toHaveTextContent('/liff/qr/demo-queue-lab-2026');
+    expect(await screen.findByTestId('location')).toHaveTextContent('/liff/qr/demo-queue-lab-2026');
   });
 
-  it('does not select an organization when no default booking path is configured', async () => {
-    vi.stubEnv('VITE_LIFF_DEFAULT_BOOKING_PATH', '');
-    renderHome();
+  it('opens the LINE scanner from the booking action and loads the scanned branch', async () => {
+    vi.stubEnv('VITE_LIFF_DEFAULT_BOOKING_PATH', '/liff/qr/demo-queue-lab-2026');
+    const scanQrCode = vi.fn().mockResolvedValue('https://queue.example.com/qr/store-token-2026');
+    renderHome({ scanQrCode });
 
     await userEvent.click(screen.getByRole('button', { name: /予約する/ }));
 
-    expect(
-      screen.getByText('予約を開始するには、店舗のQRコードを読み取ってください。')
-    ).toBeInTheDocument();
+    expect(scanQrCode).toHaveBeenCalledTimes(1);
+    expect(await screen.findByTestId('location')).toHaveTextContent('/liff/qr/store-token-2026');
   });
 
   it('resolves the current ticket route from Rich Menu mode without a fixed entry ID', async () => {

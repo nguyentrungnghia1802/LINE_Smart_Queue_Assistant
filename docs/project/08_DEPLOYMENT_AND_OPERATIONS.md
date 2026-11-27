@@ -313,9 +313,9 @@ directory can pass compilation but fail container startup with `MODULE_NOT_FOUND
 The canonical production origin is `https://smartqueue.io.vn`. Set
 `WEB_ORIGIN=https://smartqueue.io.vn` in the server-side deployment environment, configure the host
 TLS reverse proxy for `smartqueue.io.vn`, and set the LINE Login LIFF Endpoint URL to
-`https://smartqueue.io.vn/liff`. Public fallback QR links are then generated under
-`https://smartqueue.io.vn/qr/:publicQrToken`; LIFF-first QR links continue to use the LINE universal
-link and resolve through the configured LIFF endpoint. Retire redirects and certificates for any
+`https://smartqueue.io.vn/liff`. The printed branch QR uses
+`https://smartqueue.io.vn/qr/:publicQrToken`, which opens the LINE universal link through the
+configured LIFF endpoint. Retire redirects and certificates for any
 former production domain only after QR, login callback, webhook, media, and email-link smoke tests
 pass on the new origin.
 
@@ -341,10 +341,9 @@ changed to `/` and the permanent-link tests are rerun. The recommended productio
 the `/liff` endpoint because it isolates the LIFF application surface from business-role routes and
 keeps callback/deeplink behavior deterministic.
 
-`VITE_LIFF_DEFAULT_BOOKING_PATH` is only an optional single-store demo convenience. It must not
-contain a demo organization token in a shared production image. Manager QR links are generated
-per organization as `/liff/qr/:publicQrToken`; a generic LIFF Home without organization context
-asks the customer to scan the intended store QR instead of selecting a tenant implicitly.
+`VITE_LIFF_DEFAULT_BOOKING_PATH` is an optional single-store demo destination for the Rich Menu
+booking action. Keep it empty in shared production images. The Book now button on LIFF Home opens
+the scanner so the branch is selected by the QR code.
 
 Production ingress currently has two proxy hops before the API: the host nginx terminates HTTPS
 and forwards to the web nginx container, then the web nginx container proxies `/api/*` to
@@ -446,7 +445,7 @@ production-oriented demo baseline, not shared multi-host or high-availability st
 5. Deploy API and verify `/health` plus `/ready`.
 6. Deploy web with correct public environment values.
 7. Run `npm run line:rich-menu:sync` only after the intended LINE credentials, LIFF ID, web origin, and Rich Menu image are configured.
-8. Confirm manager copy/print QR resolves to the permanent LIFF link without a duplicated endpoint path and that a signed-out customer is redirected through LINE Login before booking. Then smoke test business email login, web-to-LIFF QR redirect, LIFF Home/Rich Menu navigation, booking, friendship/preferences sync, staff call, LINE sandbox, and payment mode.
+8. Confirm the manager copy/print QR uses the public branch URL, scan it with the phone camera and with LINE, and verify both open the same branch booking page after LINE Login. Then smoke test business email login, both LIFF Home scanner actions, Rich Menu navigation, booking, friendship/preferences sync, staff call, LINE sandbox, and payment mode.
    Run at least one browser/LIFF smoke in each supported locale (`ja`, `vi`, `en`) and confirm a Japanese fallback when an unsupported browser locale is used.
 9. Monitor errors, latency, DB connections, job execution, stock/payment anomalies, and notification failures.
 10. Record release in `CHANGELOG.md`.

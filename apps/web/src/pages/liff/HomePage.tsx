@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
+import { QrScannerButton } from '../../components/liff/QrScannerButton';
 import { CalledBanner } from '../../components/ui/CalledBanner';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorState } from '../../components/ui/ErrorState';
@@ -10,6 +11,7 @@ import { ProfileSkeleton, TicketCardSkeleton } from '../../components/ui/Skeleto
 import { useLiffRuntime } from '../../contexts/LiffRuntimeContext';
 import { useMyTickets } from '../../hooks/useQueueEntry';
 import type { TicketPositionResult } from '../../types';
+import type { LiffContext } from '../../types/liff';
 
 // ── Step data — defined outside component to avoid re-creation ───────────────
 const STEP_NUMBERS = [1, 2, 3, 4] as const;
@@ -25,7 +27,7 @@ export function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [homeNotice, setHomeNotice] = useState('');
   const [dismissedCalledTicketIds, setDismissedCalledTicketIds] = useState<string[]>([]);
-  const { profile, isLoggedIn, isInitialized, login, authStatus } = useLiffRuntime();
+  const { profile, isLoggedIn, isInitialized, login, authStatus, scanQrCode } = useLiffRuntime();
   const canLoadLineTickets = authStatus === 'authenticated';
   const {
     data: tickets,
@@ -45,14 +47,6 @@ export function HomePage() {
   const activeCount = tickets?.length ?? 0;
   const primaryTicket = useMemo(() => tickets?.[0] ?? null, [tickets]);
   const defaultBookingPath = sanitizeLiffPath(import.meta.env.VITE_LIFF_DEFAULT_BOOKING_PATH);
-
-  function startBooking() {
-    if (defaultBookingPath) {
-      navigate(defaultBookingPath);
-      return;
-    }
-    setHomeNotice(t('home.scanPrompt'));
-  }
 
   useEffect(() => {
     const mode = searchParams.get('mode');
@@ -119,7 +113,7 @@ export function HomePage() {
       )}
 
       <QuickActions
-        onStartBooking={startBooking}
+        scanQrCode={scanQrCode}
         onViewTickets={() => navigate('/liff/tickets')}
         onViewHistory={() => navigate('/liff/history')}
       />
@@ -322,26 +316,34 @@ function ActiveTicketsSection({
 }
 
 function QuickActions({
-  onStartBooking,
+  scanQrCode,
   onViewTickets,
   onViewHistory,
 }: Readonly<{
-  onStartBooking: () => void;
+  scanQrCode: LiffContext['scanQrCode'];
   onViewTickets: () => void;
   onViewHistory: () => void;
 }>) {
   const { t } = useTranslation('customer');
   return (
     <section aria-label={t('home.quickActions')} className="grid gap-3 sm:grid-cols-3">
-      <button
-        type="button"
-        onClick={onStartBooking}
-        className="rounded-lg bg-line-green px-4 py-4 text-left text-white shadow-sm transition hover:bg-emerald-600"
-      >
-        <CalendarPlus className="mb-4 h-6 w-6" aria-hidden="true" />
-        <span className="block text-sm font-bold">{t('home.startBooking')}</span>
-        <span className="mt-1 block text-xs text-white/80">{t('home.newBooking')}</span>
-      </button>
+      <QrScannerButton
+        scanQrCode={scanQrCode}
+        renderTrigger={({ openScanner, isOpening }) => (
+          <button
+            type="button"
+            onClick={openScanner}
+            disabled={isOpening}
+            className="rounded-lg bg-line-green px-4 py-4 text-left text-white shadow-sm transition hover:bg-emerald-600 disabled:opacity-70"
+          >
+            <CalendarPlus className="mb-4 h-6 w-6" aria-hidden="true" />
+            <span className="block text-sm font-bold">{t('home.startBooking')}</span>
+            <span className="mt-1 block text-xs text-white/80">
+              {isOpening ? t('scanner.opening') : t('home.newBooking')}
+            </span>
+          </button>
+        )}
+      />
       <button
         type="button"
         onClick={onViewTickets}

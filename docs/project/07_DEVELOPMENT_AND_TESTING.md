@@ -528,9 +528,11 @@ customer contact or credentials as test fixtures.
    Friend option enabled. Open the LIFF app without following the account, confirm the localized
    prompt appears, complete its Add/Unblock action, and verify it disappears after the friendship
    state is synchronized.
-6. With the LINE Console endpoint set to `https://<web-origin>/liff`, open
-   `https://liff.line.me/{LIFF_ID}/qr/{publicQrToken}` and verify `/api/v1/auth/line` links a real
-   `line_user_id` without producing `/liff/liff/...`.
+6. With the LINE Console endpoint set to `https://<web-origin>/liff`, scan the manager's printed QR
+   with both a phone's camera and LINE. Confirm the same `https://<web-origin>/qr/{publicQrToken}`
+   opens the branch's `/liff/qr/{publicQrToken}` and that `/api/v1/auth/line` links a real
+   `line_user_id`. On LIFF Home, verify both Book now and Scan QR open the camera and accept the
+   same code.
 7. Select products/services, complete demo prepayment if required, create a booking, and confirm the app redirects to `/liff/tickets/:entryId`.
 8. Call the ticket from staff and observe the Flex Message in the customer's selected locale after the notification worker claims the outbox row. The card should include ticket code, status, people ahead, ETA, next action, and a button that opens the LIFF ticket detail. Japanese is the final locale fallback; text delivery is expected only when Flex delivery fails.
 9. Configure `LINE_RICH_MENU_IMAGE_PATH`, run `npm run line:rich-menu:sync`, and confirm the Official Account Rich Menu opens LIFF Home, booking, current ticket, and usage guide routes.

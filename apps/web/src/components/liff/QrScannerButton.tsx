@@ -1,6 +1,6 @@
 import type { IDetectedBarcode, IScannerError } from '@yudiel/react-qr-scanner';
 import { Camera, ScanLine, X } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -14,11 +14,13 @@ const BrowserQrScanner = lazy(async () => {
 
 interface QrScannerButtonProps {
   scanQrCode?: () => Promise<string | null>;
+  renderTrigger?: (trigger: { openScanner: () => void; isOpening: boolean }) => ReactNode;
 }
 
-export function QrScannerButton({ scanQrCode }: Readonly<QrScannerButtonProps>) {
+export function QrScannerButton({ scanQrCode, renderTrigger }: Readonly<QrScannerButtonProps>) {
   const { t } = useTranslation(['customer', 'common']);
   const navigate = useNavigate();
+  const titleId = useId();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
   const [isLaunchingNative, setIsLaunchingNative] = useState(false);
@@ -83,24 +85,32 @@ export function QrScannerButton({ scanQrCode }: Readonly<QrScannerButtonProps>) 
     }
   }
 
+  function openScanner() {
+    void launchScanner();
+  }
+
   return (
     <>
-      <button
-        type="button"
-        onClick={() => void launchScanner()}
-        disabled={isLaunchingNative}
-        className="relative -mt-6 flex min-h-16 min-w-0 flex-1 flex-col items-center justify-end gap-1 pb-2 text-xs font-bold text-line-green lg:hidden"
-        aria-label={t('scanner.open', { ns: 'customer' })}
-      >
-        <span className="flex h-14 w-14 items-center justify-center rounded-full border-4 border-white bg-line-green text-white shadow-lg">
-          <ScanLine className="h-6 w-6" aria-hidden="true" />
-        </span>
-        <span className="text-[11px] leading-3">
-          {isLaunchingNative
-            ? t('scanner.opening', { ns: 'customer' })
-            : t('scanner.scan', { ns: 'customer' })}
-        </span>
-      </button>
+      {renderTrigger ? (
+        renderTrigger({ openScanner, isOpening: isLaunchingNative })
+      ) : (
+        <button
+          type="button"
+          onClick={openScanner}
+          disabled={isLaunchingNative}
+          className="relative -mt-6 flex min-h-16 min-w-0 flex-1 flex-col items-center justify-end gap-1 pb-2 text-xs font-bold text-line-green lg:hidden"
+          aria-label={t('scanner.open', { ns: 'customer' })}
+        >
+          <span className="flex h-14 w-14 items-center justify-center rounded-full border-4 border-white bg-line-green text-white shadow-lg">
+            <ScanLine className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <span className="text-[11px] leading-3">
+            {isLaunchingNative
+              ? t('scanner.opening', { ns: 'customer' })
+              : t('scanner.scan', { ns: 'customer' })}
+          </span>
+        </button>
+      )}
 
       {open &&
         createPortal(
@@ -108,12 +118,12 @@ export function QrScannerButton({ scanQrCode }: Readonly<QrScannerButtonProps>) 
             className="fixed inset-0 z-[100] flex h-dvh flex-col bg-gray-950"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="qr-scanner-title"
+            aria-labelledby={titleId}
           >
             <header className="flex items-center justify-between px-4 py-4 text-white">
               <div>
                 <p className="text-xs font-bold uppercase text-line-green">QR</p>
-                <h2 id="qr-scanner-title" className="mt-1 text-lg font-bold">
+                <h2 id={titleId} className="mt-1 text-lg font-bold">
                   {t('scanner.title', { ns: 'customer' })}
                 </h2>
               </div>

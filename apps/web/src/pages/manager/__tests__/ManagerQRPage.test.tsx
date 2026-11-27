@@ -19,7 +19,19 @@ vi.mock('../../../services/liff/entryUrl', () => ({
 }));
 
 vi.mock('qrcode.react', () => ({
-  QRCodeSVG: ({ value }: { value: string }) => <div data-testid="qr-value">{value}</div>,
+  QRCodeSVG: ({
+    value,
+    level,
+    marginSize,
+  }: {
+    value: string;
+    level: string;
+    marginSize: number;
+  }) => (
+    <div data-testid="qr-value" data-level={level} data-margin={marginSize}>
+      {value}
+    </div>
+  ),
 }));
 
 describe('ManagerQRPage', () => {
@@ -43,20 +55,33 @@ describe('ManagerQRPage', () => {
     });
   });
 
-  it('uses LIFF for the primary printable QR and keeps the public URL as fallback', async () => {
+  it('uses the public branch URL for the printable QR and keeps a direct LINE link', async () => {
     renderPage();
 
     const expectedLiffUrl = 'https://liff.line.me/liff-test/qr/store-token';
-    expect(await screen.findByTestId('qr-value')).toHaveTextContent(expectedLiffUrl);
-    expect(screen.getByText('LINE受付（推奨）')).toBeInTheDocument();
     const expectedPublicUrl = `${window.location.origin}/qr/store-token`;
-    expect(screen.getByText(expectedPublicUrl)).toBeInTheDocument();
+    const qr = await screen.findByTestId('qr-value');
+    expect(qr).toHaveTextContent(expectedPublicUrl);
+    expect(qr).toHaveAttribute('data-level', 'M');
+    expect(qr).toHaveAttribute('data-margin', '4');
+    expect(screen.getByText(expectedLiffUrl)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'お客様用リンクをコピー' }));
-    await waitFor(() => expect(mockWriteText).toHaveBeenCalledWith(expectedLiffUrl));
-
-    fireEvent.click(screen.getByRole('button', { name: '予備リンクをコピー' }));
     await waitFor(() => expect(mockWriteText).toHaveBeenCalledWith(expectedPublicUrl));
+
+    fireEvent.click(screen.getByRole('button', { name: 'LINEリンクをコピー' }));
+    await waitFor(() => expect(mockWriteText).toHaveBeenCalledWith(expectedLiffUrl));
+  });
+
+  it('offers a retry when the branch QR is unavailable', async () => {
+    mockGet.mockRejectedValueOnce(new Error('Branch request failed'));
+    renderPage();
+
+    expect(await screen.findByText('支店のQRコードを読み込めませんでした。')).toBeVisible();
+    expect(screen.queryByTestId('qr-value')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '再試行' }));
+    expect(await screen.findByTestId('qr-value')).toBeVisible();
   });
 });
 

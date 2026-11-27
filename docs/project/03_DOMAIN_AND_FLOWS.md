@@ -126,7 +126,7 @@ Terminal states are `served`, `cancelled`, and `no_show`. Exact transition guard
 1. A branch QR URL resolves the organization, branch, active named queues, waiting count, ETA, branch-open state, and queue-specific catalogs.
 2. If a JWT is present, only a `customer` role may create an order or join a queue. The API rejects a staff, manager, or admin JWT with `CUSTOMER_ACCOUNT_REQUIRED` before business services run.
 3. The public QR UI detects the same business session, keeps it unchanged, and offers a return path to that role's dashboard.
-4. The UI creates the current QR LIFF deep link only as an explicit customer action. LIFF then verifies the LINE identity and exchanges the ID token for the customer JWT before booking.
+4. The public entry automatically opens the current branch in LIFF for customers. The business-session page offers the LIFF link as an explicit action. LIFF verifies the LINE identity and exchanges the ID token for the customer JWT before booking.
 5. With multiple queues, the customer selects one queue from a compact dropdown before its detail
    and catalog are shown. Changing queues clears the previous cart/payment draft and displays only
    products mapped to the new queue.
@@ -174,15 +174,15 @@ through guarded reservation transitions.
 
 ## 3. Customer entry and identity flow
 
-1. The manager's primary copy/print QR action uses a permanent LIFF link such as `https://liff.line.me/{LIFF_ID}/qr/:token`. With a `/liff` endpoint, the appended path is `/qr/:token`, not `/liff/qr/:token`, which prevents `/liff/liff/...` after LIFF restores navigation. When the customer is signed out, LIFF starts LINE Login with the current same-origin LIFF URL as its explicit redirect URI so the scanned `/liff/qr/:token` route survives the authentication round trip.
+1. Manager and staff print a branch QR and copy its public HTTPS URL, `https://<web-origin>/qr/:token`. A phone camera, QR reader, or LINE can read the same code. Opening the URL takes customers to the permanent LIFF link `https://liff.line.me/{LIFF_ID}/qr/:token` for the default `/liff` endpoint. When the customer is signed out, LIFF uses the current same-origin LIFF URL as the LINE Login redirect URI so the scanned `/liff/qr/:token` route survives authentication.
 2. LIFF initializes, explicitly starts LINE Login in real mode when needed, obtains an ID token, calls `/auth/line`, and stores the system JWT. If the LINE channel has the optional `email` scope and the customer consents, the backend stores the server-verified email without overwriting or duplicating an existing platform email.
    If an expired system session sends the customer through the shared login page, the client carries
    only the original internal `/liff/...` route as `returnTo`; the LINE entry link restores that
    route after authentication. External targets are rejected, and email-authenticated business
    roles still return to their role dashboard rather than entering customer booking.
-   LIFF Home first offers LINE's native `scanCodeV2` reader. If that capability is unavailable, the
-   browser fallback uses its QR-only detector with a rear-camera preference and still accepts only
-   recognized Smart Queue booking routes.
+   The Home Book now button and the standalone Scan QR button both open LINE's native
+   `scanCodeV2` reader when available. The browser fallback uses its QR-only detector with a
+   rear-camera preference. Both readers open the scanned branch's LIFF booking page.
 3. The client synchronizes the Official Account friendship state, then fetches public organization,
    queue, and active product data after the route context is known. A customer who skipped the
    consent-screen Add Friend option receives a localized, non-blocking Add/Unblock prompt inside
