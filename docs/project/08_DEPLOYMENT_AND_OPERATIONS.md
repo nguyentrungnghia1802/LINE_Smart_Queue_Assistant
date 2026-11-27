@@ -756,9 +756,8 @@ waits for the earlier quality and Compose jobs, applies migrations, loads only t
 fixtures, and then runs desktop and mobile Playwright projects sequentially with fresh API/Web test
 servers for each project. This prevents one viewport suite from exhausting the next suite's
 in-memory request budget without weakening the application rate-limit policy. CI uses PostgreSQL 16 and does not receive real
-LINE, PSP, SMTP, SSH, or customer credentials. `npm run audit:ci` blocks new high/critical
-advisories in production dependencies and keeps its single narrow, reviewed exception in
-`audit-ci.jsonc`.
+LINE, PSP, SMTP, SSH, or customer credentials. `npm run audit:ci` blocks high and critical
+advisories in production dependencies according to `audit-ci.jsonc`.
 
 The media-persistence image build retries at most three times when Docker output identifies a
 transient registry or network failure such as HTTP `429`/`5xx`, a TLS timeout, connection reset, or

@@ -330,12 +330,17 @@ projects sequentially in separate Playwright processes, so each viewport suite g
 test servers and cannot inherit another suite's in-memory rate-limit state. The E2E job waits for the static, unit, contract,
 Compose, migration, and build jobs, so it does not hide an earlier failure behind a browser timeout.
 
-`npm run audit:ci` audits dependencies shipped to production and fails on new
-high/critical advisories. Its single explicit allowlist entry is documented in
-`audit-ci.jsonc`: the React Router advisory requires RSC actions, which this
-Vite SPA does not use. Development tooling is validated by the test/lint gates
-but omitted from the production dependency audit. Do not add an advisory to the
-allowlist without recording why it is unreachable and when it can be removed.
+`npm run audit:ci` audits production dependencies and fails on high or critical
+advisories. Development tooling is validated by the test and lint gates and is
+omitted from the production dependency audit. Any future allowlist entry in
+`audit-ci.jsonc` must record why the affected code is unreachable and when the
+entry can be removed.
+
+The root npm override for `glob` is scoped to `node-pg-migrate`. It gives the
+existing migration CLI a patched dependency without changing the CLI version.
+The repository's migration commands pass a directory and use the CLI's default
+file discovery. Check clean migration, migration status, and the repeated
+administrator seed when changing this override.
 
 CI Gitleaks scans full Git history. `.gitleaksignore` contains only exact fingerprints for reviewed
 historical test-password literals and obsolete example-environment placeholders. Do not suppress a
