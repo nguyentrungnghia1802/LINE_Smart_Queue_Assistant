@@ -258,8 +258,8 @@ same-browser concurrent-refresh grace period, and treats later replay as comprom
 
 ### LINE LIFF
 
-1. Manager and staff copy and print the public branch URL at `https://<web-origin>/qr/:token`. The QR uses black modules on white with a four-module quiet zone.
-2. Public `/qr` and `/q` routes resolve the customer destination and redirect to LIFF. With the default `/liff` endpoint, the permanent URL is `https://liff.line.me/{LIFF_ID}/qr/:token`. LIFF initializes with the public `LINE_LOGIN_LIFF_ID`. In real mode, including an external browser, a signed-out customer is automatically sent through LINE Login.
+1. Manager and staff copy and print the direct branch LIFF URL. With the default `/liff` endpoint, the URL is `https://liff.line.me/{LIFF_ID}/qr/:token`. The QR uses black modules on white, level M error correction, and a four-module quiet zone.
+2. The public branch URL at `https://<web-origin>/qr/:token` is also available to copy and is used for the QR when no direct LIFF link can be generated. Public `/qr` and `/q` routes resolve the customer destination and redirect to LIFF. LIFF initializes with the public `LINE_LOGIN_LIFF_ID`. In real mode, including an external browser, a signed-out customer is automatically sent through LINE Login.
 3. After LINE login, the client obtains an OIDC ID token and posts it to `/api/v1/auth/line`.
 4. API verifies it against the configured LINE Login channel ID and may persist the optional verified email claim when the channel has email permission and the address is not already owned.
 5. API finds or creates the customer, links `line_accounts.line_user_id` transactionally, and

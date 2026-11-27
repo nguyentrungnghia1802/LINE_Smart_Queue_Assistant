@@ -192,6 +192,11 @@ test('branch manager can inspect the branch QR and branch settings', async ({ pa
   await expect(page.getByRole('heading', { name: 'QRコード管理', exact: true })).toBeVisible();
   await expect(page.locator('.qr-frame svg')).toBeVisible();
   await expect(
+    page.getByText('https://liff.line.me/1234567890-E2ELiff/qr/demo-queue-lab-2026', {
+      exact: true,
+    })
+  ).toBeVisible();
+  await expect(
     page.getByText(`${new URL(page.url()).origin}/qr/demo-queue-lab-2026`)
   ).toBeVisible();
 

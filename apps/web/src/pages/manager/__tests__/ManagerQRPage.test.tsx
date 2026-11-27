@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ManagerQRPage } from '../ManagerQRPage';
 
@@ -13,22 +13,27 @@ vi.mock('../../../services/apiClient', () => ({
   get: mockGet,
 }));
 
-vi.mock('../../../services/liff/entryUrl', () => ({
-  buildLiffEntryUrl: (_liffId: string | undefined, route: string) =>
-    `https://liff.line.me/liff-test${route.replace(/^\/liff/, '')}`,
-}));
-
 vi.mock('qrcode.react', () => ({
   QRCodeSVG: ({
     value,
     level,
     marginSize,
+    fgColor,
+    bgColor,
   }: {
     value: string;
     level: string;
     marginSize: number;
+    fgColor: string;
+    bgColor: string;
   }) => (
-    <div data-testid="qr-value" data-level={level} data-margin={marginSize}>
+    <div
+      data-testid="qr-value"
+      data-level={level}
+      data-margin={marginSize}
+      data-foreground={fgColor}
+      data-background={bgColor}
+    >
       {value}
     </div>
   ),
@@ -38,6 +43,8 @@ describe('ManagerQRPage', () => {
   beforeEach(() => {
     mockGet.mockReset();
     mockWriteText.mockReset();
+    vi.stubEnv('LINE_LOGIN_LIFF_ID', '1234567890-AbCdEfGh');
+    vi.stubEnv('VITE_LIFF_ENDPOINT_PATH', '/liff');
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: { writeText: mockWriteText },
@@ -55,22 +62,39 @@ describe('ManagerQRPage', () => {
     });
   });
 
-  it('uses the public branch URL for the printable QR and keeps a direct LINE link', async () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('uses the direct LIFF URL in the black-and-white QR and offers the public URL separately', async () => {
     renderPage();
 
-    const expectedLiffUrl = 'https://liff.line.me/liff-test/qr/store-token';
+    const expectedLiffUrl = 'https://liff.line.me/1234567890-AbCdEfGh/qr/store-token';
     const expectedPublicUrl = `${window.location.origin}/qr/store-token`;
     const qr = await screen.findByTestId('qr-value');
-    expect(qr).toHaveTextContent(expectedPublicUrl);
+    expect(qr).toHaveTextContent(expectedLiffUrl);
     expect(qr).toHaveAttribute('data-level', 'M');
     expect(qr).toHaveAttribute('data-margin', '4');
-    expect(screen.getByText(expectedLiffUrl)).toBeInTheDocument();
+    expect(qr).toHaveAttribute('data-foreground', '#000000');
+    expect(qr).toHaveAttribute('data-background', '#FFFFFF');
+    expect(screen.getByText(expectedPublicUrl)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'お客様用リンクをコピー' }));
+    await waitFor(() => expect(mockWriteText).toHaveBeenCalledWith(expectedLiffUrl));
+
+    fireEvent.click(screen.getByRole('button', { name: '公開リンクをコピー' }));
+    await waitFor(() => expect(mockWriteText).toHaveBeenCalledWith(expectedPublicUrl));
+  });
+
+  it('uses the public branch URL when the LIFF ID is missing', async () => {
+    vi.stubEnv('LINE_LOGIN_LIFF_ID', '');
+    renderPage();
+
+    const expectedPublicUrl = `${window.location.origin}/qr/store-token`;
+    expect(await screen.findByTestId('qr-value')).toHaveTextContent(expectedPublicUrl);
 
     fireEvent.click(screen.getByRole('button', { name: 'お客様用リンクをコピー' }));
     await waitFor(() => expect(mockWriteText).toHaveBeenCalledWith(expectedPublicUrl));
-
-    fireEvent.click(screen.getByRole('button', { name: 'LINEリンクをコピー' }));
-    await waitFor(() => expect(mockWriteText).toHaveBeenCalledWith(expectedLiffUrl));
   });
 
   it('offers a retry when the branch QR is unavailable', async () => {
