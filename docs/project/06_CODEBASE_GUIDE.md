@@ -252,6 +252,10 @@ and `shared-domain-contract.test.ts` together when adding or renaming a persiste
     fallback, and use native lazy image loading for repeated off-screen catalog/list media. Keep
     above-the-fold identity/brand imagery eager when it contributes to the first useful render.
 
+Japanese text uses phrase-aware wrapping through the shared `:lang(ja)` rules in `apps/web/src/index.css`.
+Browser support controls whether `word-break: auto-phrase` takes effect. Keep the application locale
+on the document and use a local `lang` attribute when a section is written in another language.
+
 ## 9. Error, logging, and transactions
 
 - Throw operational `AppError` values with stable codes; frontend display copy is resolved from the code, not the backend message.

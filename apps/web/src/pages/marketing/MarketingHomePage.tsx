@@ -28,7 +28,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { BrandLogo } from '../../components/BrandLogo';
@@ -388,7 +388,15 @@ function HeroSection() {
             {t('hero.title')}
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-7 text-gray-100 sm:text-lg">
-            {t('hero.description')}
+            <Trans
+              t={t}
+              i18nKey="hero.description"
+              components={{
+                phrase: (
+                  <span className="inline-block max-w-full supports-[word-break:auto-phrase]:contents" />
+                ),
+              }}
+            />
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link

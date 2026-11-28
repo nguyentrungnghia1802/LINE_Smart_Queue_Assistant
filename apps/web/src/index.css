@@ -46,10 +46,14 @@
     overflow-wrap: break-word;
   }
 
-  html[lang='ja'],
+  :where([lang]:not(:lang(ja))) {
+    word-break: normal;
+  }
+
   :lang(ja) {
     line-break: strict;
     word-break: normal;
+    word-break: auto-phrase;
     overflow-wrap: break-word;
   }
 
@@ -98,5 +102,9 @@
     line-break: strict;
     word-break: keep-all;
     overflow-wrap: anywhere;
+
+    &:lang(ja) {
+      word-break: auto-phrase;
+    }
   }
 }
