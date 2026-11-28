@@ -15,6 +15,11 @@ describe('MarketingHomePage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Smart Queue Assistant' })
     ).toBeInTheDocument();
+    const heroPhrase = screen.getByText('その場を離れても、', { exact: true });
+    expect(heroPhrase).toHaveClass('inline-block');
+    expect(heroPhrase.parentElement).toHaveTextContent(
+      '受付、事前注文、待ち時間の見える化、LINE通知をひとつに。お客様はその場を離れても、安心して順番を待てます。'
+    );
     expect(screen.getAllByRole('link', { name: '法人向けに導入する' })[0]).toHaveAttribute(
       'href',
       '/business/register'

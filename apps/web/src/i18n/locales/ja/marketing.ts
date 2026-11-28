@@ -12,7 +12,8 @@ export const marketing = {
     eyebrow: 'LINEで始める、次世代の受付体験',
     title: 'Smart Queue Assistant',
     description:
-      '受付、事前注文、待ち時間の見える化、LINE通知をひとつに。お客様はその場を離れても、安心して順番を待てます。',
+      '<phrase>受付、</phrase><phrase>事前注文、</phrase><phrase>待ち時間の見える化、</phrase><phrase>LINE通知を</phrase><phrase>ひとつに。</phrase>' +
+      '<phrase>お客様は</phrase><phrase>その場を離れても、</phrase><phrase>安心して</phrase><phrase>順番を待てます。</phrase>',
     primary: '法人向けに導入する',
     secondary: '機能を見る',
     trusted: 'サロン・クリニック・飲食店・窓口業務に対応',
